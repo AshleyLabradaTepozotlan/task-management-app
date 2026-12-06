@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Taskflow | My tasks{% endblock %}
+{% block content %}
+<section class="welcome-row">
+    <div>
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <h1>My tasks</h1>
+        <p class="muted">A little progress each day adds up.</p>
+    </div>
+    <a class="button primary" href="{{ url_for('create_task') }}">＋ Add a task</a>
+</section>
+
+<section class="stats">
+    <article class="stat-card">
+        <span class="stat-label">All tasks</span>
+        <strong>{{ counts.total or 0 }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">In progress</span>
+        <strong>{{ counts.in_progress or 0 }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Completed</span>
+        <strong>{{ counts.completed or 0 }}</strong>
+    </article>
+</section>
+
+<section class="toolbar">
+    <form class="search-form" method="GET" action="{{ url_for('index') }}">
+        <input type="search" name="q" placeholder="Search your tasks..." value="{{ search_term }}">
+        {% if selected_status in ["To do", "In progress", "Completed"] %}
+            <input type="hidden" name="status" value="{{ selected_status }}">
+        {% endif %}
+        <button class="button secondary" type="submit">Search</button>
+    </form>
+    <nav class="filters" aria-label="Filter tasks by status">
+        <a class="{{ 'active' if selected_status == 'All' else '' }}" href="{{ url_for('index', q=search_term) }}">All</a>
+        {% for status in ["To do", "In progress", "Completed"] %}
+            <a class="{{ 'active' if selected_status == status else '' }}"
+               href="{{ url_for('index', status=status, q=search_term) }}">{{ status }}</a>
+        {% endfor %}
+    </nav>
+</section>
+
+<section class="task-list">
+    {% for task in tasks %}
+        <article class="task-card">
+            <div class="task-main">
+                <div class="task-title-row">
+                    <h2 class="{{ 'completed-title' if task.status == 'Completed' else '' }}">{{ task.title }}</h2>
+                    <span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span>
+                </div>
+                {% if task.description %}
+                    <p class="task-description">{{ task.description }}</p>
+                {% endif %}
+                <div class="task-meta">
+                    <span class="status status-{{ task.status|lower|replace(' ', '-') }}">{{ task.status }}</span>
+                    {% if task.due_date %}<span>Due {{ task.due_date }}</span>{% endif %}
+                </div>
+            </div>
+            <div class="task-actions">
+                <form method="POST" action="{{ url_for('complete_task', task_id=task.id) }}">
+                    <button class="text-button" type="submit">
+                        {{ "Reopen" if task.status == "Completed" else "Complete" }}
+                    </button>
+                </form>
+                <a class="text-button" href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}"
+                      onsubmit="return confirm('Delete this task?');">
+                    <button class="text-button danger-text" type="submit">Delete</button>
+                </form>
+            </div>
+        </article>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            <h2>No tasks found</h2>
+            <p class="muted">Add a task to get your workspace started.</p>
+            <a class="button primary" href="{{ url_for('create_task') }}">Create your first task</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

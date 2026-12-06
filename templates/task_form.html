@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | Taskflow{% endblock %}
+{% block content %}
+<section class="form-heading">
+    <a class="back-link" href="{{ url_for('index') }}">← Back to tasks</a>
+    <p class="eyebrow">TASK DETAILS</p>
+    <h1>{{ page_title }}</h1>
+    <p class="muted">Give your task a clear title and decide what needs to happen next.</p>
+</section>
+
+<form class="task-form" method="POST">
+    <label for="title">Task title <span class="required">*</span></label>
+    <input id="title" name="title" type="text" maxlength="100" required
+           placeholder="e.g. Finish my portfolio README"
+           value="{{ task.get('title', '') }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="4"
+              placeholder="Add a few details...">{{ task.get('description', '') }}</textarea>
+
+    <div class="form-grid">
+        <div>
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+                {% for option in ["Low", "Medium", "High"] %}
+                    <option value="{{ option }}" {{ 'selected' if task.get('priority', 'Medium') == option else '' }}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for option in ["To do", "In progress", "Completed"] %}
+                    <option value="{{ option }}" {{ 'selected' if task.get('status', 'To do') == option else '' }}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <label for="due_date">Due date</label>
+    <input id="due_date" name="due_date" type="date" value="{{ task.get('due_date') or '' }}">
+
+    <div class="form-actions">
+        <a class="button secondary" href="{{ url_for('index') }}">Cancel</a>
+        <button class="button primary" type="submit">Save task</button>
+    </div>
+</form>
+{% endblock %}
